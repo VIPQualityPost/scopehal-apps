@@ -781,6 +781,7 @@ void StreamBrowserDialog::renderAwgProperties(std::shared_ptr<FunctionGenerator>
 	Unit hz(Unit::UNIT_HZ);
 	Unit percent(Unit::UNIT_PERCENT);
 	Unit fs(Unit::UNIT_FS);
+	Unit degrees(Unit::UNIT_DEGREES);
 
 	size_t channelIndex = awgchan->GetIndex();
 	auto awgState = m_session->GetFunctionGeneratorState(awg);
@@ -825,6 +826,12 @@ void StreamBrowserDialog::renderAwgProperties(std::shared_ptr<FunctionGenerator>
 	{
 		awgState->m_committedFallTime[channelIndex] = fallTime;
 		awgState->m_strFallTime[channelIndex] = fs.PrettyPrint(fallTime);
+	}
+	float phase = awgState->m_channelPhase[channelIndex];
+	if(phase != awgState->m_committedPhase[channelIndex])
+	{
+		awgState->m_committedPhase[channelIndex] = phase;
+		awgState->m_strPhase[channelIndex] = degrees.PrettyPrint(phase);
 	}
 
 	auto& prefs = m_session->GetPreferences();
@@ -933,6 +940,19 @@ void StreamBrowserDialog::renderAwgProperties(std::shared_ptr<FunctionGenerator>
 			fs))
 		{
 			awg->SetFunctionChannelFallTime(channelIndex, awgState->m_committedFallTime[channelIndex]);
+			awgState->m_needsUpdate[channelIndex] = true;
+		}
+	}
+
+	if(awg->HasFunctionPhaseControls(channelIndex))
+	{	//Phase offset of the waveform relative to the other channel (phase-locked mode)
+		if(renderEditableProperty(dwidth,
+			"Phase",
+			awgState->m_strPhase[channelIndex],
+			awgState->m_committedPhase[channelIndex],
+			degrees))
+		{
+			awg->SetFunctionChannelPhase(channelIndex, awgState->m_committedPhase[channelIndex]);
 			awgState->m_needsUpdate[channelIndex] = true;
 		}
 	}
@@ -1552,7 +1572,11 @@ void StreamBrowserDialog::renderChannelNode(
 	}
 	else if(awg && awgchan)
 	{
-		renderProps = m_session->GetFunctionGeneratorState(awg)->m_channelActive[channelIndex];
+		//AWG channel properties (frequency/amplitude/etc.) are always editable,
+		//even when the output is off. Node expandability must not depend on the
+		//channel power state, or the node becomes a non-collapsible leaf (and
+		//unopenable) whenever the channel is off.
+		renderProps = true;
 	}
 	else if(dmm && dmmchan)
 	{

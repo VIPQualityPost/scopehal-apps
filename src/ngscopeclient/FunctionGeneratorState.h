@@ -53,6 +53,7 @@ public:
 		m_channelDutyCycle = std::make_unique<std::atomic<float>[] >(n);
 		m_channelRiseTime = std::make_unique<std::atomic<float>[] >(n);
 		m_channelFallTime = std::make_unique<std::atomic<float>[] >(n);
+		m_channelPhase = std::make_unique<std::atomic<float>[] >(n);
 		m_channelShape = std::make_unique<std::atomic<FunctionGenerator::WaveShape>[] >(n);
 		m_channelOutputImpedance = std::make_unique<std::atomic<FunctionGenerator::OutputImpedance>[] >(n);
 		m_channelShapes = std::make_unique<std::vector<FunctionGenerator::WaveShape>[] >(n);
@@ -74,6 +75,9 @@ public:
 		m_strFallTime = std::make_unique<std::string[]>(n);
 		m_committedFallTime = std::make_unique<float[]>(n);
 
+		m_strPhase = std::make_unique<std::string[]>(n);
+		m_committedPhase = std::make_unique<float[]>(n);
+
 		Unit volts(Unit::UNIT_VOLTS);
 
 		for(size_t i=0; i<n; i++)
@@ -85,6 +89,7 @@ public:
 			m_channelDutyCycle[i] = 0;
 			m_channelRiseTime[i] = 0;
 			m_channelFallTime[i] = 0;
+			m_channelPhase[i] = 0;
 			m_channelShape[i] = FunctionGenerator::WaveShape::SHAPE_SINE;
 			m_channelOutputImpedance[i] = FunctionGenerator::OutputImpedance::IMPEDANCE_HIGH_Z;
 			// Init shape list and names
@@ -102,6 +107,7 @@ public:
 			m_committedDutyCycle[i] = FLT_MIN;
 			m_committedRiseTime[i] = FLT_MIN;
 			m_committedFallTime[i] = FLT_MIN;
+			m_committedPhase[i] = FLT_MIN;
 		}
 	}
 
@@ -118,6 +124,7 @@ public:
 	std::unique_ptr<std::atomic<float>[]> m_channelDutyCycle;
 	std::unique_ptr<std::atomic<float>[]> m_channelRiseTime;
 	std::unique_ptr<std::atomic<float>[]> m_channelFallTime;
+	std::unique_ptr<std::atomic<float>[]> m_channelPhase;
 	std::unique_ptr<std::atomic<FunctionGenerator::WaveShape>[]> m_channelShape;
 	std::unique_ptr<std::atomic<FunctionGenerator::OutputImpedance>[]> m_channelOutputImpedance;
 	std::unique_ptr<std::vector<FunctionGenerator::WaveShape>[]> m_channelShapes;
@@ -146,6 +153,9 @@ public:
 
 	std::unique_ptr<float[]> m_committedFallTime;
 	std::unique_ptr<std::string[]> m_strFallTime;
+
+	std::unique_ptr<float[]> m_committedPhase;
+	std::unique_ptr<std::string[]> m_strPhase;
 };
 
 #endif
